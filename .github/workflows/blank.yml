@@ -7,23 +7,27 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Install .NET
+      - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '6.0.x'
 
+      - name: Extract source
+        run: |
+          mkdir source
+          unzip -q "*.zip" -d source
+          find source -name '*.csproj'
+
       - name: Build mod
         run: |
-          find . -name '*.csproj' -print
-          PROJECT=$(find . -name '*.csproj' | head -n 1)
+          PROJECT=$(find source -name '*.csproj' | head -n 1)
           if [ -z "$PROJECT" ]; then
             echo "Project file not found"
             exit 1
           fi
-          dotnet build "$PROJECT" --configuration Release
+          dotnet build "$PROJECT" -c Release
 
       - name: Upload result
         uses: actions/upload-artifact@v4
