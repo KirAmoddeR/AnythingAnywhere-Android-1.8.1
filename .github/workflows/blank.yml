@@ -1,6 +1,9 @@
 name: Build Anything Anywhere
 
 on:
+  name: Build Anything Anywhere
+
+on:
   workflow_dispatch:
 
 jobs:
