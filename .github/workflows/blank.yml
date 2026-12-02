@@ -1,0 +1,32 @@
+name: Build Anything Anywhere
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+
+      - name: Build mod
+        run: |
+          find . -name '*.csproj' -print
+          PROJECT=$(find . -name '*.csproj' | head -n 1)
+          if [ -z "$PROJECT" ]; then
+            echo "Project file not found"
+            exit 1
+          fi
+          dotnet build "$PROJECT" --configuration Release
+
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnythingAnywhere-build
+          path: '**/bin/Release/'
